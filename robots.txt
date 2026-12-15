@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mvbobrov.github.io/sitemap.xml
