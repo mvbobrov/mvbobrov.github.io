@@ -45,3 +45,26 @@ copy.addEventListener('click',async()=>{
     statusArea.textContent='Текст выделен. Выберите «Копировать».';
   }
 });
+
+const shortCopy=byId('short-copy');
+const shortSource=byId('short-source');
+const shortFeedback=byId('short-feedback');
+shortCopy.hidden=false;
+shortCopy.addEventListener('click',async()=>{
+  const text=[
+    body.querySelector('p').textContent,
+    Array.from(byId('experience').querySelectorAll('span'),el=>el.textContent).join(' '),
+    byId('mission').textContent
+  ].join('\n\n');
+  try{
+    await navigator.clipboard.writeText(text);
+    shortSource.hidden=true;
+    shortFeedback.textContent='Представление скопировано.';
+  }catch(err){
+    shortSource.value=text;
+    shortSource.hidden=false;
+    shortSource.focus();
+    shortSource.select();
+    shortFeedback.textContent='Текст выделен. Выберите «Копировать».';
+  }
+});
