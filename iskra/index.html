@@ -7,5 +7,71 @@ const bytes=Uint8Array.from(atob('3enOx3CdqOrhlvI3KRQr4r5osDK4SncLvZ5aLIBiBuXfsf
 const c=crypto.subtle, base=await c.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
 const key=await c.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes.slice(0,16),iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
 return new TextDecoder().decode(await c.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28)))}
-document.querySelector('form').onsubmit=async e=>{e.preventDefault();const p=document.querySelector('input'),b=document.querySelector('button'),o=document.querySelector('output');b.disabled=true;b.textContent='Открываем…';o.textContent='';try{let html=await unlock(p.value);p.value='';document.open();document.write(html);document.close()}catch{b.disabled=false;b.textContent='Войти';o.textContent='Не удалось открыть данные. Проверьте пароль.';p.select()}}
+
+function mergeLegacy(d,legacy){
+ const m=legacy.match(/const sectorData=(\[\[[\s\S]*?\]\]),sectorHead=/);
+ if(!m)throw Error("Резервная выборка не найдена");
+ const past=JSON.parse(m[1]); if(!Array.isArray(past)||past.length<16)throw Error("Неполная резервная выборка");
+ const out=d.sectors.map(x=>x.slice()); const key=x=>[x[12],String(x[0]),String(x[13]??"")].join("|");
+ let historical=0;
+ for(const prev of past){
+   const rows=d.archive.filter(a=>String(a[1])===String(prev[0]));
+   if(rows.length){for(const a of rows){const row=[a[1]||a[0],a[7],a[5],prev[3],prev[4],a[12],a[13],a[6],a[9],a[10]||a[11],a[15],a[14],prev[12],a[2],a[0]];const idx=out.findIndex(x=>key(x)===key(row));if(idx<0)out.push(row);else{out[idx][3]=prev[3];out[idx][4]=prev[4]}}}
+   else{const row=prev.slice(0,13);row[10]="Историческая карточка; повторно не проверена";row[11]="Сохранено из предыдущей версии дашборда";row.push(null,"legacy-"+row[0]);if(!out.some(x=>key(x)===key(row))){out.push(row);historical++}}
+ }
+ const seen=new Set(); d.sectors=out.filter(x=>{const k=key(x);if(seen.has(k))return false;seen.add(k);return true});d.historicalSectorCount=historical;return d;
+}
+function injectData(template,d){
+ const marker="const DATA = /*ISKRA_DATA*/ null;";
+ if(template.split(marker).length!==2)throw Error("Неверная версия шаблона");
+ const safe=JSON.stringify(d).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
+ return template.replace(marker,()=> "const DATA = "+safe+";");
+}
+
+const SYNC_KID="c00ecd990d1d2e496a712a79b4b1b225";
+const CACHE_KEY="iskra.encrypted.snapshot.v1."+SYNC_KID;
+const te=new TextEncoder(),b64=s=>{if(typeof s!=="string"||!/^[A-Za-z0-9+/]+={0,2}$/.test(s)||s.length%4)throw Error("Некорректный формат данных");return Uint8Array.from(atob(s),x=>x.charCodeAt(0))};
+async function load(path,json=true){
+ const url=new URL(path,location.href);
+ if(url.origin!==location.origin||!url.pathname.startsWith("/iskra/"))throw Error("Неверный источник данных");
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
+ try{const r=await fetch(url,{cache:"no-store",credentials:"same-origin",referrerPolicy:"no-referrer",signal:controller.signal});if(!r.ok)throw Error("HTTP "+r.status);return json?await r.json():await r.text()}finally{clearTimeout(timeout)}
+}
+async function openKey(password,cfg){
+ if(cfg.v!==1||cfg.kid!==SYNC_KID||cfg.algorithm!=="RSA-OAEP-3072-SHA256+A256GCM")throw Error("Неверная версия ключа");
+ const c=crypto.subtle,b=b64(cfg.encryptedPrivateKey);
+ const digest=Array.from(new Uint8Array(await c.digest("SHA-256",b64(cfg.publicKey))),x=>x.toString(16).padStart(2,"0")).join("").slice(0,32);if(digest!==SYNC_KID)throw Error("Неверный идентификатор ключа");
+ const base=await c.importKey("raw",te.encode(password),"PBKDF2",false,["deriveKey"]);
+ const k=await c.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b.slice(0,16),iterations:600000},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+ const der=await c.decrypt({name:"AES-GCM",iv:b.slice(16,28),additionalData:te.encode("ISKRA-KEY-v1:"+cfg.kid)},k,b.slice(28));
+ const key=await c.importKey("pkcs8",der,{name:"RSA-OAEP",hash:"SHA-256"},false,["decrypt"]);new Uint8Array(der).fill(0);return key;
+}
+async function decryptEnvelope(e,key){
+ if(e.v!==1||e.kid!==SYNC_KID)throw Error("Версия снимка");
+ const c=crypto.subtle,iv=b64(e.iv),wrap=b64(e.wrappedKey);if(iv.length!==12||wrap.length!==384)throw Error("Размер конверта");
+ const raw=await c.decrypt({name:"RSA-OAEP"},key,wrap);
+ const aes=await c.importKey("raw",raw,{name:"AES-GCM"},false,["decrypt"]);new Uint8Array(raw).fill(0);
+ const d=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await c.decrypt({name:"AES-GCM",iv,additionalData:te.encode("ISKRA-SNAPSHOT-v1:"+e.kid)},aes,b64(e.data))));
+ if(d.v!==2||!Array.isArray(d.archive)||!Array.isArray(d.results)||!Array.isArray(d.sectors)||!Array.isArray(d.coverage)||!d.counts||d.counts.archive!==d.archive.length||d.counts.results!==d.results.length||d.archive.length<87||d.results.length<16||!Number.isFinite(Date.parse(d.generatedAt)))throw Error("Неполный снимок");
+ return d;
+}
+async function refreshedHtml(password,legacy){
+ const [cfg,template]=await Promise.all([load("key.json"),load("dashboard.html",false)]);
+ const key=await openKey(password,cfg);let fresh=null,cached=null,fe=null,ce=null;
+ try{fe=await load("snapshot.enc.json");fresh=await decryptEnvelope(fe,key)}catch(e){}
+ try{const s=localStorage.getItem(CACHE_KEY);if(s){ce=JSON.parse(s);cached=await decryptEnvelope(ce,key)}}catch(e){}
+ if(!fresh&&!cached)throw Error("Нет доступного актуального снимка");
+ const useCached=!!cached&&(!fresh||Date.parse(cached.generatedAt)>Date.parse(fresh.generatedAt));
+ const data=useCached?cached:fresh;data.cached=useCached;
+ if(!useCached){try{localStorage.setItem(CACHE_KEY,JSON.stringify(fe))}catch(e){}}
+ return injectData(template,mergeLegacy(data,legacy));
+}
+document.querySelector("form").onsubmit=async e=>{
+ e.preventDefault();const p=document.querySelector("input"),b=document.querySelector("button"),o=document.querySelector("output");b.disabled=true;b.textContent="Открываем…";o.textContent="";
+ let pw=p.value,legacy;
+ try{legacy=await unlock(pw)}catch(err){b.disabled=false;b.textContent="Войти";o.textContent="Не удалось открыть данные. Проверьте пароль.";p.select();return}
+ let html;try{html=await refreshedHtml(pw,legacy)}catch(err){html=legacy.replace(/<footer>[\s\S]*?<\/footer>/i,"<footer><strong>Резервная версия от 17.12.2026.</strong> Актуальный зашифрованный снимок недоступен. Повторите вход позднее.</footer>")}
+ p.value="";pw="";document.open();document.write(html);document.close();
+};
+
 </script></body></html>
