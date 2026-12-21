@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 16 16">
+  <title>МБ</title>
+  <rect width="16" height="16" rx="3" fill="#1749c4"/>
+  <path fill="#fff" fill-rule="evenodd" d="M1 12V4h1.9l1.6 2.9L6.1 4H8v8H6V7.65l-1.33 2.3h-.34L3 7.65V12zM9 4h5.5v1.8H11V7h1.25C14 7 15 8 15 9.5S14 12 12.25 12H9zm2 4.65v1.7h1.12c.6 0 .93-.32.93-.85s-.33-.85-.93-.85z"/>
+</svg>
