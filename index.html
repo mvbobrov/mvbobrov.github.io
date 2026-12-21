@@ -10,12 +10,6 @@
 <meta name="theme-color" content="#fcfcfa">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://bobrovmv.ru/">
-<script>
-if (location.hostname === "mvbobrov.github.io" &&
-    (location.pathname === "/" || location.pathname === "/index.html")) {
-  location.replace("https://bobrovmv.ru/" + location.search + location.hash);
-}
-</script>
 <meta property="og:url" content="https://bobrovmv.ru/">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="854">
@@ -37,7 +31,14 @@ if (location.hostname === "mvbobrov.github.io" &&
 </head>
 <body id="top">
 <a class="skip" href="#main">К содержанию</a>
-<noscript><p class="wrap"><a href="https://bobrovmv.ru/">Персональный сайт Максима Боброва — bobrovmv.ru</a></p></noscript>
+<div id="primary-site" style="background:#102440;color:white;text-align:center;padding:11px 20px;font-size:1rem;line-height:1.55">
+  <a style="color:#fff;text-decoration:underline;text-underline-offset:3px" href="https://bobrovmv.ru/" referrerpolicy="no-referrer">Основной сайт Максима Боброва — bobrovmv.ru ↗</a>
+</div>
+<script>
+  if (location.hostname === "bobrovmv.ru" || location.hostname === "www.bobrovmv.ru") {
+    document.getElementById("primary-site").remove();
+  }
+</script>
 <header><div class="wrap head">
 <a href="#top" class="logo" aria-label="Максим Бобров, начало страницы"><img src="mb.svg" width="57" height="34" alt="МБ"></a>
 <nav id="menu" aria-label="Разделы сайта"><a href="#projects">Проекты</a><a href="#practice">Практика</a><a href="#talks">Выступления</a><a href="#bio">Биография</a></nav>
