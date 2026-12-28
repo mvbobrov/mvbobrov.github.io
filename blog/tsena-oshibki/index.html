@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Точность 99%. Почему потери завода отличаются на 192 тысячи рублей? — Максим Бобров</title>
+<meta name="description" content="Две системы машинного зрения одинаково часто ошибаются. Сравните стоимость ручной проверки и пропущенного брака на условной партии из 10 000 деталей.">
+<link rel="canonical" href="https://bobrovmv.ru/blog/tsena-oshibki/">
+<meta property="og:url" content="https://bobrovmv.ru/blog/tsena-oshibki/">
+<meta property="og:title" content="Точность 99%. Почему потери завода отличаются на 192 тысячи рублей?">
+<meta property="og:description" content="Две системы машинного зрения одинаково часто ошибаются. Сравните стоимость ручной проверки и пропущенного брака на условной партии из 10 000 деталей.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://bobrovmv.ru/blog/assets/maksim-bobrov-column.webp">
+<meta property="og:image:alt" content="Максим Бобров">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/praktika.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://bobrovmv.ru/blog/tsena-oshibki/", "name": "Точность 99%. Почему потери завода отличаются на 192 тысячи рублей?", "description": "Две системы машинного зрения одинаково часто ошибаются. Сравните стоимость ручной проверки и пропущенного брака на условной партии из 10 000 деталей.", "author": {"@type": "Person", "@id": "https://bobrovmv.ru/#person", "name": "Максим Бобров", "url": "https://bobrovmv.ru/"}, "inLanguage": "ru", "headline": "Точность 99%. Почему потери завода отличаются на 192 тысячи рублей?", "mainEntityOfPage": "https://bobrovmv.ru/blog/tsena-oshibki/", "isPartOf": {"@type": "Blog", "url": "https://bobrovmv.ru/blog/", "name": "От науки к производству"}, "isBasedOn": "https://tenchat.ru/media/6475041-chto-biznesu-dayot-tochnost-99-schitayem-poteri-na-partii-detaley"}</script>
+<script defer src="/blog/assets/tsena-oshibki.js"></script>
+</head><body>
+<header><a class="id" href="/"><svg aria-hidden="true" viewBox="0 0 58 34" xmlns="http://www.w3.org/2000/svg"><path fill="#1749c4" d="M1 32V2h6l9 15L25 2h6v30h-6V12l-9 15-9-15v20zM35 2h21v5H41v6h6c7 0 10 4 10 9.5S53 32 47 32H35zm6 16v9h5.5c3 0 4.5-2 4.5-4.5S49.5 18 46.5 18z"/></svg> Максим Бобров</a><nav aria-label="Разделы сайта"><a href="/blog/">Все статьи</a><a href="/ekspertnaya-otsenka-proektov/">Оценка проекта</a><a href="/zapros-v-universitet/">Запрос в вуз</a></nav></header>
+<div class="head"><div class="cap">От науки к производству  /  Контроль качества</div><h1>Точность 99%. Почему потери завода отличаются на 192 тысячи рублей?</h1><p class="lead">Обе системы машинного зрения ошиблись по сто раз. Первая отправила контролёру 180 деталей, вторая всего 100. Прежде чем хвалить вторую за экономию времени, я бы заглянул на соседний участок. Сколько бракованных деталей уже ушло на следующую операцию?</p></div>
+<main><aside><div class="by"><img src="/blog/assets/maksim-bobrov.webp" width="74" height="74" alt=""><b>Максим Бобров</b>Технологическое партнёрство университетов и бизнеса</div>
+<a href="/#cooperation">Сотрудничество</a><a href="/#bio">Об авторе</a></aside>
+<article><noscript><p class="source">Для работы формы или расчёта включите JavaScript. Пример ниже можно прочитать и без него.</p></noscript><p>Возьмём учебную партию из 10 000 деталей. Независимая проверка нашла ровно 100 с дефектом. Обе системы проверяют одну и ту же партию. За каждую деталь, которую автоматика сочла подозрительной, завод в нашем примере платит контролёру 100 ₽. Пропущенный дефект обходится в 5 000 ₽.</p>
+<h2>Какие ошибки попали в один процент</h2>
+<div class="data"><table><caption>Результаты на одной партии, шт.</caption><thead><tr><th scope="col">Что произошло</th><th scope="col">А</th><th scope="col">Б</th></tr></thead><tbody>
+<tr><th scope="row">Дефект обнаружен</th><td>90</td><td>50</td></tr>
+<tr><th scope="row">Дефект пропущен</th><td>10</td><td>50</td></tr>
+<tr><th scope="row">Годную деталь сочли подозрительной</th><td>90</td><td>50</td></tr>
+<tr><th scope="row">На ручную проверку</th><td>180</td><td>100</td></tr>
+</tbody></table></div>
+<p>Система А пропустила 10 дефектов и зря задержала 90 годных деталей. У системы Б по 50 ошибок каждого вида. Доля правильных решений одинакова, 9 900 из 10 000. А вот из ста бракованных изделий первая система нашла девяносто, вторая лишь половину.</p>
+<p>Теперь посчитаем работу контролёра. За 180 проверок по варианту А отдадим 18 000 ₽. Ещё 50 000 ₽ потеряем на пропущенных дефектах. По варианту Б ручная проверка обойдётся в 10 000 ₽, пропуски — в 250 000 ₽. Разница между 68 000 и 260 000 ₽ составит 192 000 ₽.</p>
+<section id="raschet" class="box"><div class="cap">Калькулятор для той же партии</div><h2>А если брак заметят раньше?</h2>
+<label class="slider">Потери от одного пропуска <output id="cost" for="loss">5 000 ₽</output><input type="range" min="0" max="10000" value="5000" step="100" id="loss"></label>
+<div class="figures"><div><small>Система А</small><strong id="qa">68 000 ₽</strong></div><div><small>Система Б</small><strong id="qb">260 000 ₽</strong></div></div>
+<p id="verdict" aria-live="polite">По варианту А затраты ниже на 192 000 ₽.</p><small>Ручная проверка стоит 100 ₽ за штуку. Цена пропуска меняется сразу для обеих систем.</small></section>
+<h2>Где сравняются затраты</h2>
+<p>Система А требует 80 дополнительных проверок. Это 8 000 ₽ за возможность поймать ещё 40 дефектов. Если один пропуск обходится в 200 ₽, оба варианта стоят одинаково. Поэтому меня интересует, где обнаружат ошибку. У соседнего станка, после сборки или уже у покупателя?</p>
+<p>Для решения о закупке я бы добавил в таблицу третью колонку. Как с той же партией справляется действующий контроль? И отдельно записал бы, сколько изделий контролёр успевает проверить за смену. Если у него есть время только на сто, расчёт для варианта А придётся пересмотреть.</p>
+<p class="source"><a href="https://tenchat.ru/media/6475041-chto-biznesu-dayot-tochnost-99-schitayem-poteri-na-partii-detaley">Первая версия статьи в TenChat ↗</a></p>
+<a class="cta" href="/#contacts">Обсудить задачу →</a>
+<div class="more"><span class="cap">По теме</span><a href="/ekspertnaya-otsenka-proektov/">Экспертная оценка технологических проектов</a>
+<a href="/blog/solnechnoe-okno/">Солнечное окно. Когда в кабинете зажгли свет?</a></div></article></main>
+<footer class="foot"><a href="/">bobrovmv.ru</a><a href="/blog/">От науки к производству →</a></footer>
+</body></html>
